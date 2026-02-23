@@ -1,0 +1,2 @@
+address,data,tpid_validity,priority,DEI,VLAN_ID
+0b000  ,0b000,0b1          ,0bzzz   ,0bz,0bzzzzzzzzzzzz

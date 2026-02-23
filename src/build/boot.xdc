@@ -1,0 +1,1 @@
+../../../../mqnic/AU50/fpga_25g/boot.xdc
