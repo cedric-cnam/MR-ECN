@@ -1,3 +1,4 @@
+
 import argparse
 import csv
 import copy
@@ -27,12 +28,13 @@ def run_one_configuration(
     policy_name,
     mitigation_name,
     tau,
+    delta,
 ):
     """Run one policy/mitigation combination on an isolated instance."""
 
     strategy = build_strategy(
         tau=tau,
-        delta=args.delta,
+        delta=delta,
         allocation_policy=policy_name,
     )
 
@@ -72,6 +74,8 @@ def flatten_metrics(
     mitigation_name,
     args,
     tau,
+    delta,
+    mean_shock_duration,
 ):
     """Convert the nested metrics dictionary into a flat CSV row."""
 
@@ -85,11 +89,11 @@ def flatten_metrics(
         "policy": policy_name,
         "mitigation": mitigation_name,
         "tau": tau,
-        "delta": args.delta,
-        "reaction_delay": 2 * tau + args.delta,
+        "delta": delta,
+        "reaction_delay": 2 * tau + delta,
         "tau_e": tau,
         "simulation_horizon": args.end_time,
-        "mean_shock_duration": args.mean_shock_duration,
+        "mean_shock_duration": mean_shock_duration,
         "mean_qos": metrics["mean_qos"],
         "total_qos_degradation": metrics["total_qos_degradation"],
         "maximum_qos_loss": maximum_qos_loss,
@@ -126,39 +130,44 @@ def run_experiments(args):
     for instance_index in range(args.num_instances):
         seed = args.seed + instance_index
 
-        config = ExperimentConfig(
-            seed=seed,
-            simulation_horizon=args.end_time,
-            mean_shock_duration=args.mean_shock_duration,
-        )
+        for mean_shock_duration in args.mean_shock_durations:
+            config = ExperimentConfig(
+                seed=seed,
+                simulation_horizon=args.end_time,
+                mean_shock_duration=mean_shock_duration,
+            )
 
-        # Generate once so all configurations and latency values
-        # receive exactly the same instance.
-        slices, resources, shocks = generate_random_instance(config)
+            # Generate once so all tau, delta, policy, and mitigation
+            # configurations use exactly the same instance.
+            slices, resources, shocks = generate_random_instance(config)
 
-        for tau in args.tau_values:
-            for policy_name in POLICIES:
-                for mitigation_name in MITIGATIONS:
-                    metrics = run_one_configuration(
-                        slices=slices,
-                        resources=resources,
-                        shocks=shocks,
-                        args=args,
-                        policy_name=policy_name,
-                        mitigation_name=mitigation_name,
-                        tau=tau,
-                    )
+            for tau in args.tau_values:
+                for delta in args.delta_values:
+                    for policy_name in POLICIES:
+                        for mitigation_name in MITIGATIONS:
+                            metrics = run_one_configuration(
+                                slices=slices,
+                                resources=resources,
+                                shocks=shocks,
+                                args=args,
+                                policy_name=policy_name,
+                                mitigation_name=mitigation_name,
+                                tau=tau,
+                                delta=delta,
+                            )
 
-                    rows.append(
-                        flatten_metrics(
-                            metrics,
-                            seed,
-                            policy_name,
-                            mitigation_name,
-                            args,
-                            tau,
-                        )
-                    )
+                            rows.append(
+                                flatten_metrics(
+                                    metrics,
+                                    seed,
+                                    policy_name,
+                                    mitigation_name,
+                                    args,
+                                    tau,
+                                    delta,
+                                    mean_shock_duration,
+                                )
+                            )
 
         completed = instance_index + 1
         print(
@@ -186,51 +195,62 @@ def parse_args():
     parser = argparse.ArgumentParser(
         description=(
             "Run batch experiments comparing allocation policies "
-            "and mitigation strategies."
+            "and mitigation strategies across delay and shock-duration values."
         )
     )
 
-    parser.add_argument("--num-instances", type=int, default=100)
+    parser.add_argument("--num-instances", type=int, default=300)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--end-time", type=float, default=50.0)
-    parser.add_argument("--mean-shock-duration", type=float, default=8.0)
-    parser.add_argument("--delta", type=float, default=2.0)
+
     parser.add_argument(
         "--tau-values",
         type=float,
         nargs="+",
         default=[0.0, 1.0, 2.0, 4.0],
-        help="Values of tau to test; tau_e is set equal to tau.",
+        help="Communication-delay values; tau_e is set equal to tau.",
+    )
+    parser.add_argument(
+        "--delta-values",
+        type=float,
+        nargs="+",
+        default=[0.0, 2.0, 4.0, 8.0],
+        help="Centralized processing/actuation-delay values.",
+    )
+    parser.add_argument(
+        "--mean-shock-durations",
+        type=float,
+        nargs="+",
+        default=[4.0, 8.0, 12.0, 16.0],
+        help="Mean shock durations to test.",
     )
     parser.add_argument(
         "--output",
         type=str,
-        default="results/raw/tau_sensitivity.csv",
+        default="results/raw/combined_sensitivity.csv",
     )
 
     args = parser.parse_args()
 
     if args.num_instances <= 0:
         parser.error("--num-instances must be positive")
+
     if not math.isfinite(args.end_time) or args.end_time <= 0:
         parser.error("--end-time must be finite and positive")
-    if (
-        not math.isfinite(args.mean_shock_duration)
-        or args.mean_shock_duration <= 0
-    ):
-        parser.error("--mean-shock-duration must be finite and positive")
-    
-    if not all(
-        math.isfinite(tau) and tau >= 0
-        for tau in args.tau_values
-    ):
-        parser.error("All --tau-values must be finite and non-negative")
 
-    if len(set(args.tau_values)) != len(args.tau_values):
-        parser.error("--tau-values must not contain duplicates")
+    for name, values in (
+        ("--tau-values", args.tau_values),
+        ("--delta-values", args.delta_values),
+        ("--mean-shock-durations", args.mean_shock_durations),
+    ):
+        if not all(math.isfinite(value) and value >= 0 for value in values):
+            parser.error(f"All {name} values must be finite and non-negative")
 
-    if not math.isfinite(args.delta) or args.delta < 0:
-        parser.error("--delta must be finite and non-negative")
+        if len(set(values)) != len(values):
+            parser.error(f"{name} must not contain duplicates")
+
+    if any(duration <= 0 for duration in args.mean_shock_durations):
+        parser.error("All mean shock durations must be positive")
 
     return args
 

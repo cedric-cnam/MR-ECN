@@ -29,6 +29,8 @@ POLICY_COMPARISONS = {
     },
 }
 
+TOLERANCE = 1e-10
+
 
 def load_results(path):
     with Path(path).open("r", newline="", encoding="utf-8") as f:
@@ -44,11 +46,15 @@ def summarize(values):
 
 
 def analyze(rows):
-    # Index observations by tau, then instance seed, then configuration.
+    # Pair observations by parameters, instance seed, and configuration.
     paired = {}
+
+    excluded_rows = 0
 
     for row in rows:
         tau = float(row["tau"])
+        delta = float(row["delta"])
+        duration = float(row["mean_shock_duration"])
         seed = int(row["instance_seed"])
         configuration = (row["policy"], row["mitigation"])
 
@@ -66,47 +72,56 @@ def analyze(rows):
                     f"for seed {seed}."
                 )
 
-        if tau not in paired:
-            paired[tau] = {}
+        # Exclude the configuration where centralized reallocation
+        # is immediate and MR-ECN has no opportunity to act.
+        if abs(tau) <= 1e-12 and abs(delta) <= 1e-12:
+            excluded_rows += 1
+            continue
 
-        if seed not in paired[tau]:
-            paired[tau][seed] = {}
+        group = (tau, delta, duration)
 
-        if configuration in paired[tau][seed]:
+        if group not in paired:
+            paired[group] = {}
+
+        if seed not in paired[group]:
+            paired[group][seed] = {}
+
+        if configuration in paired[group][seed]:
             raise ValueError(
-                f"Duplicate result for tau={tau}, seed={seed}, "
+                f"Duplicate result for tau={tau}, delta={delta}, "
+                f"duration={duration}, seed={seed}, "
                 f"configuration={configuration}"
             )
 
-        paired[tau][seed][configuration] = row
+        paired[group][seed][configuration] = row
 
-    # Ensure every seed has all four configurations at every tau.
-    for tau, instances in paired.items():
+    # Ensure every seed has all four configurations for each parameter set.
+    for group, instances in paired.items():
         for seed, results in instances.items():
             if set(results) != CONFIGURATIONS:
                 missing = CONFIGURATIONS - set(results)
                 raise ValueError(
-                    f"tau={tau}, seed={seed} is missing "
+                    f"Parameters {group}, seed={seed} is missing "
                     f"configurations: {missing}"
                 )
 
-    tau_values = sorted(paired)
+    groups = sorted(paired)
 
-    print(f"Analyzing {len(tau_values)} tau values: {tau_values}")
-    for tau in tau_values:
-        print(
-            f"  tau={tau}: {len(paired[tau])} paired instances"
-        )
+    print(
+        f"Analyzing {len(groups)} parameter combinations "
+        f"after excluding {excluded_rows} zero-delay rows."
+    )
 
     summary_rows = []
-    tolerance = 1e-12
 
-    # Analyze each latency value independently.
-    for tau in tau_values:
-        instances = paired[tau]
+    for tau, delta, duration in groups:
+        instances = paired[(tau, delta, duration)]
 
         print("\n" + "#" * 80)
-        print(f"TAU = {tau}")
+        print(
+            f"TAU={tau}, DELTA={delta}, "
+            f"MEAN SHOCK DURATION={duration}"
+        )
         print("#" * 80)
 
         for metric, direction in METRICS.items():
@@ -125,12 +140,8 @@ def analyze(rows):
 
                 # Calculate paired differences using matching seeds.
                 for results in instances.values():
-                    baseline = float(
-                        results[baseline_config][metric]
-                    )
-                    mrecn = float(
-                        results[mrecn_config][metric]
-                    )
+                    baseline = float(results[baseline_config][metric])
+                    mrecn = float(results[mrecn_config][metric])
 
                     baseline_values.append(baseline)
                     mrecn_values.append(mrecn)
@@ -140,36 +151,29 @@ def analyze(rows):
                 mrecn_stats = summarize(mrecn_values)
                 difference_stats = summarize(differences)
 
-                # Count improvements from the perspective of MR-ECN.
                 if direction == "higher":
                     mrecn_wins = sum(
-                        d > tolerance for d in differences
+                        d > TOLERANCE for d in differences
                     )
                     baseline_wins = sum(
-                        d < -tolerance for d in differences
+                        d < -TOLERANCE for d in differences
                     )
                 else:
                     mrecn_wins = sum(
-                        d < -tolerance for d in differences
+                        d < -TOLERANCE for d in differences
                     )
                     baseline_wins = sum(
-                        d > tolerance for d in differences
+                        d > TOLERANCE for d in differences
                     )
 
                 ties = sum(
-                    abs(d) <= tolerance for d in differences
+                    abs(d) <= TOLERANCE for d in differences
                 )
                 total = len(differences)
 
                 print(f"\n{policy_name}: MR-ECN effect")
-                print(
-                    f"  Baseline mean: "
-                    f"{baseline_stats['mean']:.6f}"
-                )
-                print(
-                    f"  MR-ECN mean:   "
-                    f"{mrecn_stats['mean']:.6f}"
-                )
+                print(f"  Baseline mean: {baseline_stats['mean']:.6f}")
+                print(f"  MR-ECN mean:   {mrecn_stats['mean']:.6f}")
                 print(
                     f"  Mean paired difference (MR-ECN - baseline): "
                     f"{difference_stats['mean']:+.6f}"
@@ -183,19 +187,20 @@ def analyze(rows):
                     f"{difference_stats['std_dev']:.6f}"
                 )
                 print(
-                    f"  MR-ECN improves: "
-                    f"{mrecn_wins}/{total} "
+                    f"  MR-ECN improves: {mrecn_wins}/{total} "
                     f"({100 * mrecn_wins / total:.1f}%)"
                 )
                 print(
-                    f"  Baseline improves: "
-                    f"{baseline_wins}/{total} "
+                    f"  Baseline improves: {baseline_wins}/{total} "
                     f"({100 * baseline_wins / total:.1f}%)"
                 )
                 print(f"  Ties: {ties}/{total}")
 
                 summary_rows.append({
                     "tau": tau,
+                    "delta": delta,
+                    "reaction_delay": 2 * tau + delta,
+                    "mean_shock_duration": duration,
                     "metric": metric,
                     "policy": policy_name,
                     "baseline_mean": baseline_stats["mean"],
@@ -206,9 +211,7 @@ def analyze(rows):
                     "mrecn_wins": mrecn_wins,
                     "baseline_wins": baseline_wins,
                     "ties": ties,
-                    "mrecn_win_percentage": (
-                        100 * mrecn_wins / total
-                    ),
+                    "mrecn_win_percentage": 100 * mrecn_wins / total,
                     "instances": total,
                 })
 
@@ -218,17 +221,17 @@ def analyze(rows):
 def main():
     parser = argparse.ArgumentParser(
         description=(
-            "Analyze the impact of MR-ECN on QoS and "
-            "normalized resource waste across latency values."
+            "Analyze MR-ECN effects on QoS and normalized resource waste "
+            "across communication delay, processing delay, and shock duration."
         )
     )
     parser.add_argument(
         "--input",
-        default="results/raw/tau_sensitivity.csv",
+        default="results/raw/combined_sensitivity.csv",
     )
     parser.add_argument(
         "--output",
-        default="results/analysis/tau_sensitivity_summary.csv",
+        default="results/analysis/combined_sensitivity_summary.csv",
     )
     args = parser.parse_args()
 
