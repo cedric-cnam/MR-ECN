@@ -77,6 +77,18 @@ The simulator supports two allocation policies:
 - `results/analysis/`: aggregated experiment summaries.
 - `results/plots/`: generated figures.
 
+## Installation
+
+The simulator requires Python and the following third-party packages: NumPy, pandas, and Matplotlib.
+
+Install the dependencies from the repository root using:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+No additional installation of the simulator is required. Once the dependencies are installed, the scripts can be run directly from the repository root.
+
 ## Running the simulator
 
 The simulator can be run directly from the repository root:
