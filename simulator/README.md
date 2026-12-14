@@ -211,11 +211,3 @@ Random experiment instances are generated using explicit seeds. The seed of each
 The simulator uses abstract time units. The parameters \(\tau\), \(\delta\), and shock durations are intended to represent configurable timescales rather than a specific deployment.
 
 The simulation is a system-level abstraction of cross-domain resource allocation. It does not model packet-level forwarding or detailed notification propagation across individual network elements.
-
-## Reference
-
-This software accompanies the research paper:
-
-*Multi-Resource Explicit Congestion Notification*, by Mario Patetta, Stefano Secci, and Sami Taktak, submitted to the *IEEE/ACM Transactions on Networking (ToN)*.
-
-The preprint is available on [HAL](https://hal.science/hal-05668213).
