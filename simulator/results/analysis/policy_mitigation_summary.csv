@@ -1,0 +1,46 @@
+metric,result_type,comparison,first_configuration,second_configuration,mean,median,std_dev,mean_difference,median_difference,second_wins,first_wins,ties,second_win_percentage,instances
+mean_qos,configuration_summary,A,,,0.9267626532350933,0.9298587807124301,0.0269043581939012,,,,,,,300
+mean_qos,configuration_summary,B,,,0.9257110714162264,0.9279976188455448,0.026854970927299878,,,,,,,300
+mean_qos,configuration_summary,C,,,0.9277629616620324,0.9319468865381854,0.02866705262271212,,,,,,,300
+mean_qos,configuration_summary,D,,,0.9266913497648456,0.9313909001247096,0.02865793941034066,,,,,,,300
+mean_qos,paired_comparison,MR-ECN effect under Max-Min,A,B,,,,-0.0010515818188668827,0.0,0,75,225,0.0,300
+mean_qos,paired_comparison,MR-ECN effect under Mood,C,D,,,,-0.0010716118971868726,0.0,0,75,225,0.0,300
+mean_qos,paired_comparison,Mood effect without MR-ECN,A,C,,,,0.0010003084269391723,0.0,120,117,63,40.0,300
+mean_qos,paired_comparison,Mood effect with MR-ECN,B,D,,,,0.0009802783486191824,0.0,119,118,63,39.666666666666664,300
+mean_qos,interaction,(D - C) - (B - A),,,,,,-2.0030078319989894e-05,0.0,,,,,300
+total_qos_degradation,configuration_summary,A,,,10.985602014736006,10.521182893135492,4.035653729085181,,,,,,,300
+total_qos_degradation,configuration_summary,B,,,11.14333928756604,10.800357173168283,4.028245639094982,,,,,,,300
+total_qos_degradation,configuration_summary,C,,,10.83555575069513,10.207967019272198,4.300057893406818,,,,,,,300
+total_qos_degradation,configuration_summary,D,,,10.996297535273161,10.291364981293555,4.2986909115511,,,,,,,300
+total_qos_degradation,paired_comparison,MR-ECN effect under Max-Min,A,B,,,,0.1577372728300325,0.0,0,75,225,0.0,300
+total_qos_degradation,paired_comparison,MR-ECN effect under Mood,C,D,,,,0.16074178457803118,0.0,0,75,225,0.0,300
+total_qos_degradation,paired_comparison,Mood effect without MR-ECN,A,C,,,,-0.150046264040876,0.0,120,117,63,40.0,300
+total_qos_degradation,paired_comparison,Mood effect with MR-ECN,B,D,,,,-0.1470417522928773,0.0,119,118,63,39.666666666666664,300
+total_qos_degradation,interaction,(D - C) - (B - A),,,,,,0.0030045117479986904,0.0,,,,,300
+maximum_qos_loss,configuration_summary,A,,,0.6599293769830727,0.6818021426790968,0.11386674099830658,,,,,,,300
+maximum_qos_loss,configuration_summary,B,,,0.6723206618830598,0.6919413623057793,0.12057572066640435,,,,,,,300
+maximum_qos_loss,configuration_summary,C,,,0.6600143241171844,0.6810239249529078,0.11114473177902122,,,,,,,300
+maximum_qos_loss,configuration_summary,D,,,0.6723027884477532,0.6906605011520784,0.11807547952699085,,,,,,,300
+maximum_qos_loss,paired_comparison,MR-ECN effect under Max-Min,A,B,,,,0.012391284899987075,0.0,0,32,268,0.0,300
+maximum_qos_loss,paired_comparison,MR-ECN effect under Mood,C,D,,,,0.012288464330568724,0.0,0,31,269,0.0,300
+maximum_qos_loss,paired_comparison,Mood effect without MR-ECN,A,C,,,,8.494713411158669e-05,0.0,30,29,241,10.0,300
+maximum_qos_loss,paired_comparison,Mood effect with MR-ECN,B,D,,,,-1.787343530676481e-05,0.0,29,30,241,9.666666666666666,300
+maximum_qos_loss,interaction,(D - C) - (B - A),,,,,,-0.0001028205694183515,0.0,,,,,300
+mean_normalized_waste,configuration_summary,A,,,0.023744020856954588,0.023416232035141753,0.006961432531095162,,,,,,,300
+mean_normalized_waste,configuration_summary,B,,,0.0057604707572338565,0.005572157241232044,0.0017081398145997202,,,,,,,300
+mean_normalized_waste,configuration_summary,C,,,0.02315985260917539,0.022306273076305897,0.007258476902988767,,,,,,,300
+mean_normalized_waste,configuration_summary,D,,,0.005603568414125958,0.005464456775175008,0.0017434305079960287,,,,,,,300
+mean_normalized_waste,paired_comparison,MR-ECN effect under Max-Min,A,B,,,,-0.01798355009972073,-0.01729874199512004,300,0,0,100.0,300
+mean_normalized_waste,paired_comparison,MR-ECN effect under Mood,C,D,,,,-0.01755628419504943,-0.016875314178438017,300,0,0,100.0,300
+mean_normalized_waste,paired_comparison,Mood effect without MR-ECN,A,C,,,,-0.0005841682477791993,-2.6392028330747552e-05,151,121,28,50.333333333333336,300
+mean_normalized_waste,paired_comparison,Mood effect with MR-ECN,B,D,,,,-0.0001569023431078984,0.0,149,123,28,49.666666666666664,300
+mean_normalized_waste,interaction,(D - C) - (B - A),,,,,,0.000427265904671301,1.8104130111289488e-05,,,,,300
+total_resource_time_waste,configuration_summary,A,,,448.941427775459,420.29073708724246,208.75199690059418,,,,,,,300
+total_resource_time_waste,configuration_summary,B,,,108.51085613461015,104.56143569988765,46.53465905566435,,,,,,,300
+total_resource_time_waste,configuration_summary,C,,,439.3107717263449,412.214487514777,214.28164149637522,,,,,,,300
+total_resource_time_waste,configuration_summary,D,,,105.71785917300704,99.39490836143389,46.47897332892823,,,,,,,300
+total_resource_time_waste,paired_comparison,MR-ECN effect under Max-Min,A,B,,,,-340.4305716408488,-320.6137282494028,300,0,0,100.0,300
+total_resource_time_waste,paired_comparison,MR-ECN effect under Mood,C,D,,,,-333.5929125533379,-309.2514417658218,300,0,0,100.0,300
+total_resource_time_waste,paired_comparison,Mood effect without MR-ECN,A,C,,,,-9.630656049114066,0.0,149,123,28,49.666666666666664,300
+total_resource_time_waste,paired_comparison,Mood effect with MR-ECN,B,D,,,,-2.792996961603107,0.0,147,125,28,49.0,300
+total_resource_time_waste,interaction,(D - C) - (B - A),,,,,,6.8376590875109615,0.10932084628217353,,,,,300
