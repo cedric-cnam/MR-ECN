@@ -22,7 +22,7 @@ See the [simulator README](simulator/README.md) for installation instructions, c
 
 If you use this repository in academic work, please cite the corresponding paper:
 
-*Multi-Resource Explicit Congestion Notification*, by Mario Patetta, Stefano Secci, and Sami Taktak, submitted to the *IEEE/ACM Transactions on Networking*.
+*Multi-Resource Explicit Congestion Notification*, by Mario Patetta, Stefano Secci, and Sami Taktak.
 
 The preprint is available on [HAL](https://hal.science/hal-05668213).
 
