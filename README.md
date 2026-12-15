@@ -20,9 +20,4 @@ See the [simulator README](simulator/README.md) for installation instructions, c
 
 ## Reference
 
-If you use this repository in academic work, please cite the corresponding paper:
-
-*Multi-Resource Explicit Congestion Notification*, by Mario Patetta, Stefano Secci, and Sami Taktak.
-
-The preprint is available on [HAL](https://hal.science/hal-05668213).
-
+*Mario Patetta, Stefano Secci, and Sami Taktak, Multi-Resource Explicit Congestion Notification,* HAL preprint hal-05668213, Aug. 2026. [https://hal.science/hal-05668213](https://hal.science/hal-05668213)
